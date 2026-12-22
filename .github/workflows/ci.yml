@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npm run typecheck
+      - run: npm run test:coverage -- --coverage.reporter=text --coverage.reporter=lcov
+      - run: npm run test:pull-the-plug
+      - uses: actions/upload-artifact@v4
+        if: >-
+          vars.SONAR_PROJECT_KEY != '' && vars.SONAR_ORGANIZATION != '' &&
+          (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          name: sonar-lcov
+          path: coverage/lcov.info
+          if-no-files-found: error
+
+  sonar:
+    needs: test
+    if: >-
+      vars.SONAR_PROJECT_KEY != '' && vars.SONAR_ORGANIZATION != '' &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Check Sonar configuration
+        id: sonar-config
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Sonar analysis skipped: SONAR_TOKEN is not configured.'
+          fi
+      - uses: actions/checkout@v5
+        if: steps.sonar-config.outputs.enabled == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: steps.sonar-config.outputs.enabled == 'true'
+        with:
+          name: sonar-lcov
+          path: coverage
+      - name: Scan with SonarQube Cloud
+        if: steps.sonar-config.outputs.enabled == 'true'
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+        with:
+          args: >-
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.scm.revision=${{ github.event.pull_request.head.sha || github.sha }}
+            -Dsonar.qualitygate.wait=${{ github.event_name == 'push' && 'true' || 'false' }}
+      - name: Publish Sonar task on the analyzed PR commit
+        if: steps.sonar-config.outputs.enabled == 'true' && github.event_name == 'pull_request'
+        uses: actions/github-script@v8
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+        with:
+          script: |
+            const report = require('node:fs').readFileSync('.scannerwork/report-task.txt', 'utf8');
+            const target = /^ceTaskUrl=(.+)$/m.exec(report)?.[1]?.trim();
+            if (!target) core.setFailed('Sonar scanner did not report a CE task URL');
+            else {
+              const root = new URL(process.env.SONAR_HOST_URL);
+              const task = new URL(target);
+              if (task.origin !== root.origin || task.pathname !== root.pathname.replace(/\/+$/, '') + '/api/ce/task' ||
+                  task.username || task.password || task.hash || task.searchParams.getAll('id').length !== 1 ||
+                  !/^[\w-]+$/.test(task.searchParams.get('id') ?? '')) {
+                core.setFailed('Sonar scanner reported an unexpected CE task URL');
+                return;
+              }
+              await github.rest.repos.createCommitStatus({
+                ...context.repo,
+                sha: context.payload.pull_request.head.sha,
+                context: 'NightFlake / Sonar task',
+                state: 'success',
+                description: 'SonarQube Cloud analysis task submitted',
+                target_url: target,
+              });
+            }
