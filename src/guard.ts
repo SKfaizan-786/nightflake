@@ -94,9 +94,11 @@ function markers(path: string, text: string): Map<string, number> {
 
 export function guardDiff(files: DiffFile[], options: GuardOptions): string[] {
   if (!files.length) return ["Tirion did not produce a patch"];
-  const protectedPaths = options.protectedPaths.map((path) =>
-    path.replaceAll("\\", "/").replace(/\/+$/, "").toLowerCase(),
-  );
+  const protectedPaths = options.protectedPaths.map((path) => {
+    let cleaned = path.replaceAll("\\", "/").toLowerCase();
+    while (cleaned.endsWith("/")) cleaned = cleaned.slice(0, -1);
+    return cleaned;
+  });
   return files.flatMap(({ path, status, mode, before, after }) => {
     const normalized = path.toLowerCase();
     const reasons: string[] = [];
