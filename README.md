@@ -72,3 +72,9 @@ An epoch is the UTC date of its scheduled start (`NIGHTFLAKE_UTC_HOUR`, default 
 - The anti-cheat policy is intentionally conservative. It catches explicit suppression, common wait and global-timeout constructs, and forbidden Git paths before testing. It does not prove that an arbitrary patch preserves every assertion. Review all ready PRs; NightFlake never merges them. Store state, logs and reports privately: they can contain exact failure output and source locations.
 
 The implementation follows Omega’s [39 — crash-safe workflow](https://github.com/future-agi/omega/blob/v1.0.1/examples/cookbook/39-crash-safe-workflow/index.mjs), [41 — nightly scheduled agent](https://github.com/future-agi/omega/blob/v1.0.1/examples/cookbook/41-nightly-scheduled-agent/index.mjs), and [52 — supervise CLI subagents](https://github.com/future-agi/omega/blob/v1.0.1/examples/cookbook/52-supervise-cli-subagents/index.mjs) patterns. Its npm dependencies use only the public `@future-agi` Omega package names.
+
+## AI tools used
+
+- **Tirion by Sonar** (`gpt-6.2-sol` and `gemini-3.5-flash-lite`) — built NightFlake and `nightflake-target`, fixed the 5 SonarQube Cloud Reliability issues, and runs headless (`tirion --prompt`) inside Omega's Fixer agent.
+- **Google Gemini** — hackathon architecture brainstorming, documentation, and demo video scripting.
+- **Antigravity + Remotion** — demo video assembly and README documentation edits.
