@@ -114,7 +114,7 @@ export function readConfig(env: NodeJS.ProcessEnv, cwd: string) {
       testTimeoutMs,
       editTimeoutMs,
       gateTimeoutMs,
-      tirionKeys: Object.keys(envForTirion).sort(),
+      tirionKeys: Object.keys(envForTirion).sort((a, b) => a.localeCompare(b)),
     }),
   );
   return {

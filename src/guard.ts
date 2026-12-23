@@ -11,7 +11,7 @@ export interface DiffFile {
 
 export const isTest = (path: string) =>
   /(?:^|\/)[^/]+\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(path) ||
-  /(?:^|\/)(?:__tests__|tests?)\/(?:[^/]+\/)*[^/]+\.[cm]?[jt]sx?$/i.test(path);
+  /(?:^|\/)(?:__tests__|tests?)\/[^/]+(?:\/[^/]+)*\.[cm]?[jt]sx?$/i.test(path);
 const isCode = (path: string) => /\.[cm]?[jt]sx?$/i.test(path);
 const gates =
   /(?:^\.github\/|(?:^|\/)(?:\.git(?:attributes|modules|ignore)$|sonar-project\.properties$|package(?:-lock)?\.json$|(?:vite|vitest)(?:\.[\w-]+)*\.config\.[cm]?[jt]sx?$))/i;

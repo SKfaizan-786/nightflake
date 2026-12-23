@@ -32,14 +32,16 @@ async function workerExit(
   }
 }
 
+const DEFAULT_DEPENDENCIES = {
+  env: process.env,
+  cwd: process.cwd(),
+  workerExit,
+  production,
+};
+
 export async function main(
   [command = "tick", arg, ...extra]: string[],
-  dependencies = {
-    env: process.env,
-    cwd: process.cwd(),
-    workerExit,
-    production,
-  },
+  dependencies = DEFAULT_DEPENDENCIES,
 ): Promise<void> {
   if (command === "--help" || command === "help") {
     console.log("NightFlake: npm start -- tick | shift [YYYY-MM-DD]");

@@ -113,7 +113,8 @@ export function createRemote(config: RemoteConfig, deps: RemoteDeps = {}) {
       "Expected an HTTPS Sonar base URL without credentials, query, or fragment",
     );
   }
-  const sonarPath = sonarBase.pathname.replace(/\/+$/, "");
+  let sonarPath = sonarBase.pathname;
+  while (sonarPath.endsWith("/")) sonarPath = sonarPath.slice(0, -1);
   const cePath = `${sonarPath}/api/ce/task`;
 
   async function json<T>(
@@ -454,7 +455,7 @@ export function createRemote(config: RemoteConfig, deps: RemoteDeps = {}) {
   async function gate(job: Job): Promise<GateResult> {
     const revision = needRevision(job);
     const pr = needPr(job);
-    const started = job.gateStartedAt ? Date.parse(job.gateStartedAt) : NaN;
+    const started = job.gateStartedAt ? Date.parse(job.gateStartedAt) : Number.NaN;
     if (!Number.isFinite(started))
       return {
         status: "UNAVAILABLE",
