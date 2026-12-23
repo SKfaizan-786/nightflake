@@ -2,6 +2,25 @@
 
 NightFlake is a crash-safe overnight Vitest flake hunter on Future AGI’s Omega framework. It does not call an LLM to classify tests, apply policy, or decide whether a quality gate passed. The four Omega agents have one deterministic action each; only the delegated Tirion repair uses a coding model.
 
+## Hackathon Submission & Verified Evidence
+
+- **Demo Video (2:07):** https://youtu.be/5yPcAIIV0LA
+- **Live Dark Morning Report:** https://skfaizan-786.github.io/nightflake/report/
+- **SonarQube Cloud (Quality Gate PASSED · 0 Open Issues · A/A/A · 90.1% Coverage):** https://sonarcloud.io/project/overview?id=SKfaizan-786_nightflake
+- **Real Overnight Auto-Promoted PR #2:** https://github.com/SKfaizan-786/nightflake-target/pull/2
+- **Target Fixture Repository:** https://github.com/SKfaizan-786/nightflake-target
+- **Overnight Run Log & Markdown Report:** `runs/night-shift.log` and `runs/morning-report.md`
+
+[![Watch the NightFlake Demo Video (2:07)](assets/nightflake-demo-thumbnail.png)](https://youtu.be/5yPcAIIV0LA)
+
+| Highlight | Verified Result (`2026-12-22` overnight shift) |
+| --- | --- |
+| Untouched overnight hunting | `6h 41m 38s` (`80` Vitest runs, `2026-12-22T15:52:00Z` → `22:33:27Z`) |
+| Total shift & soak runs | `110` runs (`80` hunter + `30` soak), `10h 57m 56s` wall span, `2` crash recoveries logged |
+| Fixed & auto-promoted PR #2 | `WebhookClient` (`tests/webhookClient.test.ts`), `14/80 (17.50%) → 30/30 passed`, `+4 -3` diff, SonarQube Quality Gate `PASSED` |
+| Honest "Needs Human" escalations | `TtlCache` (`13/80 = 16.25%`, refused when Tirion produced no new patch) and `Ledger` (`80/80 = 100%`, deterministic billing bug outside automated repair scope) |
+| NightFlake `main` quality | `97/97` Vitest tests passing, `90.1%` coverage, `0.0%` duplication, `0` open SonarQube issues (`5 → 0` Reliability issues fixed with Tirion) |
+
 ## Run the keyless recovery test
 
 Use Node.js 22.18+ on the Node 22 release line, or Node 24 LTS, with npm and Git on `PATH`.
